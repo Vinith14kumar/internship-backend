@@ -1,0 +1,68 @@
+[
+  {
+    "title": "Backend Engineering Intern",
+    "company": "Northstar Labs",
+    "location": "Remote",
+    "work_mode": "remote",
+    "stipend_usd": 2500,
+    "status": "open",
+    "application_url": "https://example.com/jobs/backend-intern",
+    "deadline": "2026-06-30",
+    "description": "Build REST APIs and background workers using Node.js and SQLite."
+  },
+  {
+    "title": "Frontend Developer Intern",
+    "company": "PixelCraft Studio",
+    "location": "Austin, TX",
+    "work_mode": "hybrid",
+    "stipend_usd": 2200,
+    "status": "open",
+    "application_url": "https://example.com/jobs/frontend-intern",
+    "deadline": "2026-07-15",
+    "description": "Collaborate on accessible React components and design systems."
+  },
+  {
+    "title": "Data Engineering Intern",
+    "company": "Harbor Analytics",
+    "location": "New York, NY",
+    "work_mode": "onsite",
+    "stipend_usd": 2800,
+    "status": "open",
+    "application_url": "https://example.com/jobs/data-intern",
+    "deadline": "2026-06-20",
+    "description": "Maintain ETL pipelines and write SQL data quality checks."
+  },
+  {
+    "title": "Platform & DevOps Intern",
+    "company": "CloudBridge Systems",
+    "location": "Seattle, WA",
+    "work_mode": "hybrid",
+    "stipend_usd": 3000,
+    "status": "open",
+    "application_url": "https://example.com/jobs/devops-intern",
+    "deadline": "2026-07-01",
+    "description": "Automate CI/CD workflows and container deployments."
+  },
+  {
+    "title": "QA Automation Intern",
+    "company": "FinEdge",
+    "location": "Remote",
+    "work_mode": "remote",
+    "stipend_usd": 2000,
+    "status": "closed",
+    "application_url": "https://example.com/jobs/qa-intern",
+    "deadline": "2026-05-01",
+    "description": "Write end-to-end API and UI regression tests."
+  },
+  {
+    "title": "Product Engineering Intern",
+    "company": "Looma Health",
+    "location": "Boston, MA",
+    "work_mode": "onsite",
+    "stipend_usd": 2600,
+    "status": "draft",
+    "application_url": "https://example.com/jobs/product-intern",
+    "deadline": "2026-08-10",
+    "description": "Work with product and design to ship patient-facing features."
+  }
+]
