@@ -3,10 +3,21 @@ const { createDatabase } = require('../src/db');
 const { createApp } = require('../src/app');
 const { seedDatabase } = require('../db/seed');
 
-// Vercel's deployed filesystem is read-only. /tmp is writable and survives
-// warm invocations, so the function can initialize SQLite safely.
-const dbPath = path.join('/tmp', 'internships.db');
-const db = createDatabase(dbPath);
-seedDatabase(db);
+let cachedAppPromise = null;
 
-module.exports = createApp(db);
+async function getApp() {
+  if (!cachedAppPromise) {
+    cachedAppPromise = (async () => {
+      const dbPath = process.env.DATABASE_URL ? undefined : path.join('/tmp', 'internships.db');
+      const db = await createDatabase(dbPath);
+      await seedDatabase(db);
+      return createApp(db);
+    })();
+  }
+  return cachedAppPromise;
+}
+
+module.exports = async (req, res) => {
+  const app = await getApp();
+  return app(req, res);
+};

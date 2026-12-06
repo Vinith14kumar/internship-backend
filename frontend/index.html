@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EdVyro Internship Board</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to internship listings</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <div>
+        <p class="eyebrow">EdVyro Full Stack Track</p>
+        <h1>Internship Board</h1>
+        <p class="subtitle">Explore open internships, filter by domain or work mode, and submit your application.</p>
+      </div>
+      <div class="header-meta" aria-live="polite" id="results-summary">
+        Loading internships…
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="container">
+    <section class="controls" aria-label="Search and filter internships">
+      <div class="control-group search-group">
+        <label for="search-input">Search</label>
+        <input
+          id="search-input"
+          type="search"
+          placeholder="Search by title, domain, skill, or location…"
+          autocomplete="off"
+        />
+      </div>
+
+      <div class="control-group">
+        <label for="domain-filter">Domain</label>
+        <select id="domain-filter">
+          <option value="">All Domains</option>
+          <option value="Web Development">Web Development</option>
+          <option value="Full Stack Development">Full Stack Development</option>
+          <option value="Data Analytics">Data Analytics</option>
+          <option value="UI/UX">UI/UX</option>
+          <option value="C++ Programming">C++ Programming</option>
+          <option value="Cyber Security">Cyber Security</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <label for="mode-filter">Work Mode</label>
+        <select id="mode-filter">
+          <option value="">All Modes</option>
+          <option value="Remote">Remote</option>
+          <option value="Hybrid">Hybrid</option>
+          <option value="On-site">On-site</option>
+        </select>
+      </div>
+
+      <div class="control-actions">
+        <button type="button" id="clear-filters-btn" class="btn btn-secondary">Clear</button>
+      </div>
+    </section>
+
+    <section aria-live="polite" id="state-banner" class="state-banner" hidden></section>
+
+    <section id="internship-grid" class="internship-grid" aria-label="Internship listings"></section>
+
+    <nav class="pagination" aria-label="Pagination" id="pagination-nav" hidden>
+      <button type="button" id="prev-page-btn" class="btn btn-secondary">Previous</button>
+      <span id="page-indicator" class="page-indicator">Page 1 of 1</span>
+      <button type="button" id="next-page-btn" class="btn btn-secondary">Next</button>
+    </nav>
+  </main>
+
+  <div
+    id="detail-modal"
+    class="modal-backdrop"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modal-title"
+    hidden
+  >
+    <div class="modal-panel" tabindex="-1">
+      <div class="modal-header">
+        <div>
+          <span id="modal-id" class="badge-id"></span>
+          <h2 id="modal-title">Internship Details</h2>
+        </div>
+        <button type="button" id="close-modal-btn" class="btn-icon" aria-label="Close details dialog">
+          &times;
+        </button>
+      </div>
+
+      <div id="modal-body" class="modal-body"></div>
+
+      <section id="apply-section" class="apply-section" aria-labelledby="apply-heading">
+        <h3 id="apply-heading">Apply for this Internship</h3>
+        <div id="apply-closed-notice" class="notice notice-closed" hidden>
+          Applications are currently closed for this internship.
+        </div>
+
+        <form id="apply-form" novalidate>
+          <div class="form-field">
+            <label for="applicant-name">Full Name <span aria-hidden="true">*</span></label>
+            <input id="applicant-name" name="applicant_name" type="text" required autocomplete="name" />
+          </div>
+
+          <div class="form-field">
+            <label for="applicant-email">Email Address <span aria-hidden="true">*</span></label>
+            <input id="applicant-email" name="applicant_email" type="email" required autocomplete="email" />
+          </div>
+
+          <div id="form-feedback" class="form-feedback" role="status" aria-live="polite" hidden></div>
+
+          <div class="form-actions">
+            <button type="submit" id="submit-app-btn" class="btn btn-primary">Submit Application</button>
+          </div>
+        </form>
+      </section>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

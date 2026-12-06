@@ -1,152 +1,150 @@
-# Internship Records REST API
+# EdVyro – REST API and Persistent Data (Internship Board)
 
-A Node.js, Express, and SQLite REST API for managing internship records with input validation, pagination, filtering, and consistent error responses.
+## 1. Project Overview
+Full-stack Internship Board application built with Node.js, Express 5, SQLite (`better-sqlite3`), and an accessible, responsive HTML5/CSS3/Vanilla JavaScript frontend.
 
-## Project Structure
+## 2. Assignment Objective
+Implement a production-ready REST API with persistent data storage, input validation, pagination, search/filtering, complete CRUD operations, duplicate-safe internship applications, consistent JSON response envelopes, and an accessible frontend.
 
+## 3. Features
+- **Internship CRUD**: List, view, create, update, and delete internship records.
+- **Search & Filtering**: Search by keyword and filter by `domain` and `mode` (`Remote`, `Hybrid`, `On-site`).
+- **Pagination**: Validated `page` and `limit` parameters with `totalRecords` and `totalPages`.
+- **Applications**: Submit applications with email validation, closed-internship protection (`INT-004`), and database-enforced duplicate prevention (`409 Conflict`).
+- **Accessible Frontend**: Keyboard-navigable UI, ARIA live regions, Escape-to-close modal, loading/empty/error/retry states, and 360px–1440px responsive layout.
+- **Secure Logging & Validation**: Parameterized SQL queries, safe `http`/`https` URL validation, malformed JSON handling, and request-ID operational logging without leaking applicant data.
+
+## 4. Technology Stack
+- **Backend**: Node.js, Express 5 (`express`)
+- **Database**: SQLite (`better-sqlite3`) with foreign keys & unique constraints
+- **Frontend**: HTML5, CSS3, Vanilla JavaScript (served statically by Express)
+- **Testing**: Node.js built-in test runner (`node --test`)
+
+## 5. Project Structure
 ```text
+internship-backend/
+├── api/index.js          # Vercel serverless entry point
 ├── db/
-│   ├── schema.sql      # SQLite table and index definitions
-│   ├── seed.json       # Sample internship records
-│   └── seed.js         # CLI script to seed the SQLite database
+│   ├── schema.sql        # SQLite schema (internships & applications)
+│   ├── seed.js           # Idempotent database seeder
+│   └── seed.json         # 9 supplied internship records (INT-001..004, INT-101..105)
+├── frontend/
+│   ├── index.html        # Accessible Internship Board UI
+│   ├── styles.css        # Responsive 360px-1440px styles
+│   └── app.js            # Frontend API integration & modal logic
 ├── src/
-│   ├── app.js          # Express app, routes, and error handling
-│   ├── db.js           # SQLite connection and schema initialization
-│   ├── server.js       # HTTP server entrypoint
-│   └── validation.js   # Request payload, ID, and query validation
+│   ├── app.js            # Express app, routes, middleware, error handling
+│   ├── db.js             # Database connection & schema initialization
+│   ├── server.js         # Local HTTP server
+│   └── validation.js     # Payload & query validators
 ├── tests/
-│   └── api.test.js     # Integration tests using node:test
-└── package.json
+│   └── api.test.js       # Automated API & security test suite
+├── .env.example
+├── package.json
+└── vercel.json
 ```
 
-## Setup
+## 6. Database Schema
+- **`internships`**: `id` (TEXT PK), `title`, `domain`, `mode` (`Remote` | `Hybrid` | `On-site`), `duration_weeks` (nullable INTEGER), `applications_open` (INTEGER default 1), `location`, `skills` (JSON TEXT), `openings`, `apply_url`, `created_at`, `updated_at`.
+- **`applications`**: `id` (INTEGER PK AUTOINCREMENT), `internship_id` (TEXT FK -> `internships(id)` ON DELETE CASCADE), `applicant_name`, `applicant_email`, `created_at`, with `UNIQUE (internship_id, applicant_email)`.
 
-1. Install dependencies:
+## 7. Supplied Seed Records
+All 9 supplied records are preserved with exact IDs:
+- `INT-001` through `INT-004` (`INT-004` has `applications_open = 0`)
+- `INT-101` through `INT-105`
 
-   ```bash
-   npm install
-   ```
-
-2. Seed the SQLite database (`data/internships.db`):
-
-   ```bash
-   npm run seed
-   ```
-
-   To wipe and re-seed:
-
-   ```bash
-   npm run seed:reset
-   ```
-
-3. Start the server:
-
-   ```bash
-   npm start
-   ```
-
-   The API listens on `http://localhost:3000` by default (override with `PORT`).
-
-4. Run tests:
-
-   ```bash
-   npm test
-   ```
-
-## Deploy to Vercel
-
-The project includes a Vercel serverless entrypoint in `api/index.js`.
-Import the repository into Vercel and deploy with the default settings.
-The API is available at the deployment URL, including `/health` and
-`/api/internships`.
-
-Vercel's filesystem is read-only, so the deployed function uses SQLite in
-`/tmp`. Data is therefore temporary and can be reset when a new serverless
-instance starts. Use a hosted database for persistent production data.
-
-## Data Model (`internships`)
-
-| Column            | Type    | Constraints                                         |
-| ----------------- | ------- | --------------------------------------------------- |
-| `id`              | INTEGER | Primary key, auto-increment                         |
-| `title`           | TEXT    | Required, max 120 chars                             |
-| `company`         | TEXT    | Required, max 120 chars                             |
-| `location`        | TEXT    | Required, max 120 chars                             |
-| `work_mode`       | TEXT    | Required: `remote`, `hybrid`, or `onsite`           |
-| `stipend_usd`     | INTEGER | Optional, non-negative integer or `null`            |
-| `status`          | TEXT    | Default `open`: `open`, `closed`, or `draft`        |
-| `application_url` | TEXT    | Optional, valid `http`/`https` URL or `null`        |
-| `deadline`        | TEXT    | Optional, `YYYY-MM-DD` or `null`                    |
-| `description`     | TEXT    | Optional, text or `null`                            |
-| `created_at`      | TEXT    | Auto-populated UTC timestamp                        |
-| `updated_at`      | TEXT    | Auto-populated UTC timestamp                        |
-
-## API Endpoints
-
-### Health Check
-- `GET /health` → `200 OK` `{ "status": "ok" }`
-
-### List Internships
-- `GET /api/internships?page=1&limit=10&status=open&work_mode=remote&search=backend&sort=stipend_usd&order=desc`
-
+## 8. Installation Steps
 ```bash
-curl "http://localhost:3000/api/internships?page=1&limit=5&status=open"
+npm install
 ```
 
-### Get Internship by ID
-- `GET /api/internships/:id`
-
+## 9. Environment Variable Configuration
+Copy `.env.example` to `.env` and set your values:
 ```bash
-curl "http://localhost:3000/api/internships/1"
+cp .env.example .env
 ```
+Set `ADMIN_API_KEY` to protect `GET /api/internships/:id/applications`.
 
-### Create Internship
-- `POST /api/internships`
-
+## 10. Database Setup & 11. Seed Commands
 ```bash
-curl -X POST "http://localhost:3000/api/internships" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "title": "Backend Engineering Intern",
-    "company": "Northstar Labs",
-    "location": "Remote",
-    "work_mode": "remote",
-    "stipend_usd": 2500,
-    "status": "open",
-    "application_url": "https://example.com/jobs/backend-intern",
-    "deadline": "2026-06-30",
-    "description": "Build REST APIs with Node.js and SQLite."
-  }'
+# Seed (idempotent - safe to run multiple times)
+npm run seed
+
+# Reset and re-seed
+npm run seed:reset
 ```
 
-### Update Internship
-- `PATCH /api/internships/:id` (partial update) or `PUT /api/internships/:id` (full update)
-
+## 12. Local Execution Commands
 ```bash
-curl -X PATCH "http://localhost:3000/api/internships/1" \
-  -H "Content-Type: application/json" \
-  -d '{ "status": "closed" }'
+npm start
+# or with watch mode:
+npm run dev
 ```
+Open `http://localhost:3000` in your browser.
 
-### Delete Internship
-- `DELETE /api/internships/:id`
+## 13. API Endpoints
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/health` | API & database health check |
+| GET | `/api/internships` | List internships (paginated, searchable, filterable) |
+| GET | `/api/internships/:id` | Get single internship by ID |
+| POST | `/api/internships` | Create a new internship |
+| PATCH | `/api/internships/:id` | Update an existing internship |
+| DELETE | `/api/internships/:id` | Delete an internship |
+| POST | `/api/internships/:id/applications` | Submit an application |
+| GET | `/api/internships/:id/applications` | List applications (requires `x-admin-key` header) |
 
-```bash
-curl -X DELETE "http://localhost:3000/api/internships/1"
-```
-
-## Error Format
-
-All `4xx` and `5xx` responses return a consistent JSON structure:
-
+## 14–18. Example Requests & Responses
+**List / Pagination**: `GET /api/internships?page=1&limit=5&search=Intern&mode=Remote`
 ```json
 {
-  "error": {
-    "code": "VALIDATION_ERROR",
-    "message": "Request validation failed.",
-    "details": [
-      { "field": "work_mode", "message": "work_mode must be one of: remote, hybrid, onsite." }
-    ]
+  "status": "success",
+  "data": [ ... ],
+  "pagination": {
+    "currentPage": 1,
+    "limit": 5,
+    "totalRecords": 9,
+    "totalPages": 2
   }
 }
 ```
+
+**Submit Application**: `POST /api/internships/INT-001/applications`
+```json
+{
+  "applicant_name": "Asha Rao",
+  "applicant_email": "asha@example.com"
+}
+```
+
+**Error Envelope (409 Duplicate / 400 Validation)**:
+```json
+{
+  "status": "error",
+  "data": null,
+  "pagination": null,
+  "errors": [
+    {
+      "field": "applicant_email",
+      "message": "An application with this email has already been submitted for this internship."
+    }
+  ]
+}
+```
+
+## 19. Test Commands & 20. Actual Test Results
+```bash
+npm test
+```
+Latest local run: **8/8 test groups passed** (`node --test tests/*.test.js`), covering health, all 9 seeded IDs, CRUD, pagination, search/filters, applications, duplicate prevention (`409`), closed internship (`403`), and security/validation (`400`).
+
+## 21. Deployment URL & 22. Known Limitations
+- **Deployment URL**: `https://internship-back.vercel.app/`
+- **Important Persistence Limitation**: On Vercel serverless (`api/index.js`), SQLite in `/tmp/internships.db` is ephemeral across cold starts. For permanent production persistence on Vercel, connect a hosted PostgreSQL database (e.g., Neon or Supabase) and set `DATABASE_URL` in Vercel Environment Variables.
+
+## Two-Minute Walkthrough Script
+1. **Open the Internship Board** (`http://localhost:3000` or deployed URL) and show the 9 seeded internships.
+2. **Search & Filter**: Type `Frontend` in Search, then filter by Domain (`UI/UX`) and Mode (`Remote`), then click **Clear**.
+3. **View Details & Closed State**: Click `INT-004` (C++ Utility Internship) to show that applications are closed.
+4. **Submit Application & Duplicate Prevention**: Open `INT-001`, submit a name and email (shows `201` success), then submit the same email again to show the `409 Conflict` duplicate prevention message.
+5. **API & Pagination**: Open `/api/internships?page=1&limit=5` in the browser to show the consistent JSON envelope and pagination metadata, and explain SQLite persistence locally vs. hosted PostgreSQL for Vercel production.

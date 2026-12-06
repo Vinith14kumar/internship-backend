@@ -2,50 +2,60 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { createDatabase } = require('../src/db');
 
-function seedDatabase(db, { reset = false } = {}) {
+function loadSeedRecords() {
   const seedPath = path.join(__dirname, 'seed.json');
-  const records = JSON.parse(fs.readFileSync(seedPath, 'utf8'));
+  return JSON.parse(fs.readFileSync(seedPath, 'utf8'));
+}
+
+async function seedDatabase(db, { reset = false } = {}) {
+  const records = loadSeedRecords();
 
   if (reset) {
-    db.exec('DELETE FROM internships; DELETE FROM sqlite_sequence WHERE name = "internships";');
-  } else {
-    const { count } = db.prepare('SELECT COUNT(*) AS count FROM internships').get();
-    if (count > 0) {
-      return { inserted: 0, skipped: true };
-    }
+    await db.query('DELETE FROM applications');
+    await db.query('DELETE FROM internships');
   }
 
-  const insert = db.prepare(`
-    INSERT INTO internships (
-      title, company, location, work_mode, stipend_usd,
-      status, application_url, deadline, description
-    ) VALUES (
-      @title, @company, @location, @work_mode, @stipend_usd,
-      @status, @application_url, @deadline, @description
-    )
-  `);
+  const sql =
+    db.driver === 'postgres'
+      ? `INSERT INTO internships (
+          id, title, domain, mode, duration_weeks, applications_open,
+          location, skills, openings, apply_url
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ON CONFLICT (id) DO NOTHING`
+      : `INSERT OR IGNORE INTO internships (
+          id, title, domain, mode, duration_weeks, applications_open,
+          location, skills, openings, apply_url
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`;
 
-  const insertMany = db.transaction((items) => {
-    for (const item of items) {
-      insert.run(item);
-    }
-  });
+  for (const item of records) {
+    await db.query(sql, [
+      item.id,
+      item.title,
+      item.domain,
+      item.mode,
+      item.duration_weeks ?? null,
+      item.applications_open ?? 1,
+      item.location ?? null,
+      JSON.stringify(Array.isArray(item.skills) ? item.skills : []),
+      item.openings ?? null,
+      item.apply_url ?? null,
+    ]);
+  }
 
-  insertMany(records);
-  return { inserted: records.length, skipped: false };
+  return records.length;
 }
 
 if (require.main === module) {
-  const reset = process.argv.includes('--reset');
-  const db = createDatabase();
-  const result = seedDatabase(db, { reset });
-  db.close();
-
-  if (result.skipped) {
-    console.log('Database already contains records. Use --reset to re-seed.');
-  } else {
-    console.log(`Seeded ${result.inserted} internship records.`);
-  }
+  (async () => {
+    const reset = process.argv.includes('--reset');
+    const db = await createDatabase();
+    const count = await seedDatabase(db, { reset });
+    console.log(`Seeded ${count} internship records (driver=${db.driver}, reset=${reset}).`);
+    await db.close();
+  })().catch((err) => {
+    console.error('Seed failed:', err);
+    process.exit(1);
+  });
 }
 
-module.exports = { seedDatabase };
+module.exports = { seedDatabase, loadSeedRecords };
