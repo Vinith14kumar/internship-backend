@@ -53,6 +53,17 @@ A Node.js, Express, and SQLite REST API for managing internship records with inp
    npm test
    ```
 
+## Deploy to Vercel
+
+The project includes a Vercel serverless entrypoint in `api/index.js`.
+Import the repository into Vercel and deploy with the default settings.
+The API is available at the deployment URL, including `/health` and
+`/api/internships`.
+
+Vercel's filesystem is read-only, so the deployed function uses SQLite in
+`/tmp`. Data is therefore temporary and can be reset when a new serverless
+instance starts. Use a hosted database for persistent production data.
+
 ## Data Model (`internships`)
 
 | Column            | Type    | Constraints                                         |
