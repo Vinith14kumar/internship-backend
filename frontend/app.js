@@ -252,7 +252,12 @@ els.applyForm.addEventListener('submit', async (e) => {
 
     const payload = await response.json();
 
-    if (!response.ok || payload.status !== 'success') {
+    if (
+      response.status !== 201 ||
+      payload.status !== 'success' ||
+      !payload.data?.id ||
+      payload.data.internship_id !== state.selectedInternship.id
+    ) {
       const msg = payload.errors?.map((err) => err.message).join(' ') || 'Application could not be submitted.';
       els.formFeedback.className = 'form-feedback error';
       els.formFeedback.textContent = msg;

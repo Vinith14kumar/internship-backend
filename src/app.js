@@ -62,9 +62,13 @@ function createApp(db) {
     const start = Date.now();
     req.requestId = requestId;
 
+    if (process.env.NODE_ENV !== 'production' && process.env.NODE_ENV !== 'test') {
+      console.info(`[${requestId}] incoming ${req.method} ${req.path}`);
+    }
+
     const allowedOrigin = process.env.CORS_ORIGIN || '*';
     res.setHeader('Access-Control-Allow-Origin', allowedOrigin);
-    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PATCH, DELETE, OPTIONS');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS');
     res.setHeader('Access-Control-Allow-Headers', 'Content-Type, x-admin-key');
 
     if (req.method === 'OPTIONS') {
@@ -90,6 +94,19 @@ function createApp(db) {
     return next(err);
   });
 
+  app.use((req, _res, next) => {
+    if (
+      process.env.NODE_ENV !== 'production' &&
+      process.env.NODE_ENV !== 'test' &&
+      req.body &&
+      typeof req.body === 'object' &&
+      !Array.isArray(req.body)
+    ) {
+      console.info(`[${req.requestId}] payload keys: ${Object.keys(req.body).join(', ')}`);
+    }
+    next();
+  });
+
   app.use(express.static(path.join(__dirname, '..', 'frontend')));
 
   app.get('/api', (_req, res) => {
@@ -103,6 +120,7 @@ function createApp(db) {
         detail: 'GET /api/internships/:id',
         create: 'POST /api/internships',
         update: 'PATCH /api/internships/:id',
+        replace: 'PUT /api/internships/:id',
         delete: 'DELETE /api/internships/:id',
         apply: 'POST /api/internships/:id/applications',
         listApplications: 'GET /api/internships/:id/applications',
@@ -217,11 +235,12 @@ function createApp(db) {
         return sendError(res, 409, [{ field: 'id', message: `Internship '${id}' already exists.` }]);
       }
 
-      await db.query(
+      const { rows } = await db.query(
         `INSERT INTO internships (
           id, title, domain, mode, duration_weeks, applications_open,
           location, skills, openings, apply_url
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        RETURNING *`,
         [
           id,
           payload.title,
@@ -236,14 +255,19 @@ function createApp(db) {
         ]
       );
 
-      const { rows } = await db.query('SELECT * FROM internships WHERE id = ?', [id]);
+      if (!rows[0]) {
+        throw new Error('Internship insert returned no record.');
+      }
+      if (process.env.NODE_ENV !== 'production' && process.env.NODE_ENV !== 'test') {
+        console.info(`[${req.requestId}] inserted internship id=${rows[0].id}`);
+      }
       return sendSuccess(res, 201, formatInternship(rows[0]));
     } catch (err) {
       return next(err);
     }
   });
 
-  app.patch('/api/internships/:id', async (req, res, next) => {
+  async function updateInternship(req, res, next, partial) {
     try {
       const id = req.params.id;
       if (!isValidId(id)) {
@@ -255,7 +279,7 @@ function createApp(db) {
         return sendError(res, 404, [{ field: 'id', message: `Internship '${id}' not found.` }]);
       }
 
-      const validation = validateInternshipPayload(req.body, { partial: true });
+      const validation = validateInternshipPayload(req.body, { partial });
       if (!validation.valid) {
         return sendError(res, 400, validation.errors);
       }
@@ -279,7 +303,10 @@ function createApp(db) {
     } catch (err) {
       return next(err);
     }
-  });
+  }
+
+  app.patch('/api/internships/:id', (req, res, next) => updateInternship(req, res, next, true));
+  app.put('/api/internships/:id', (req, res, next) => updateInternship(req, res, next, false));
 
   app.delete('/api/internships/:id', async (req, res, next) => {
     try {
@@ -405,9 +432,11 @@ function createApp(db) {
     return sendError(res, 404, [{ field: 'route', message: 'Endpoint not found.' }]);
   });
 
-  app.use((err, _req, res, _next) => {
+  app.use((err, req, res, _next) => {
     if (process.env.NODE_ENV !== 'test') {
-      console.error('Unhandled server error:', err.message);
+      console.error(
+        `[${req.requestId}] request failed (code=${err.code || err.name || 'unknown'})`
+      );
     }
     return sendError(res, 500, [{ field: 'server', message: 'Internal server error.' }]);
   });

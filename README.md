@@ -1,7 +1,7 @@
 # EdVyro – REST API and Persistent Data (Internship Board)
 
 ## 1. Project Overview
-Full-stack Internship Board application built with Node.js, Express 5, SQLite (`better-sqlite3`), and an accessible, responsive HTML5/CSS3/Vanilla JavaScript frontend.
+Full-stack Internship Board application built with Node.js, Express 5, PostgreSQL (`pg`) when `DATABASE_URL` is configured, and SQLite (`better-sqlite3`) as a local fallback.
 
 ## 2. Assignment Objective
 Implement a production-ready REST API with persistent data storage, input validation, pagination, search/filtering, complete CRUD operations, duplicate-safe internship applications, consistent JSON response envelopes, and an accessible frontend.
@@ -16,7 +16,7 @@ Implement a production-ready REST API with persistent data storage, input valida
 
 ## 4. Technology Stack
 - **Backend**: Node.js, Express 5 (`express`)
-- **Database**: SQLite (`better-sqlite3`) with foreign keys & unique constraints
+- **Database**: PostgreSQL via `DATABASE_URL` (preferred); SQLite for local fallback
 - **Frontend**: HTML5, CSS3, Vanilla JavaScript (served statically by Express)
 - **Testing**: Node.js built-in test runner (`node --test`)
 
@@ -63,6 +63,8 @@ Copy `.env.example` to `.env` and set your values:
 ```bash
 cp .env.example .env
 ```
+Set `DATABASE_URL` to your PostgreSQL connection string for local development and Vercel. The example uses the database name `vinithDB`; replace the placeholders with your own connection details. `.env` is loaded automatically by the database module. Never commit `.env` or expose its values in frontend code.
+
 Set `ADMIN_API_KEY` to protect `GET /api/internships/:id/applications`.
 
 ## 10. Database Setup & 11. Seed Commands
@@ -90,9 +92,12 @@ Open `http://localhost:3000` in your browser.
 | GET | `/api/internships/:id` | Get single internship by ID |
 | POST | `/api/internships` | Create a new internship |
 | PATCH | `/api/internships/:id` | Update an existing internship |
+| PUT | `/api/internships/:id` | Replace an internship |
 | DELETE | `/api/internships/:id` | Delete an internship |
 | POST | `/api/internships/:id/applications` | Submit an application |
 | GET | `/api/internships/:id/applications` | List applications (requires `x-admin-key` header) |
+
+The current frontend lists internships and submits applications; it does not include an internship-creation form. Creating an internship is available through the `POST /api/internships` API. Application submissions are stored in the separate `applications` table.
 
 ## 14–18. Example Requests & Responses
 **List / Pagination**: `GET /api/internships?page=1&limit=5&search=Intern&mode=Remote`
@@ -138,9 +143,13 @@ npm test
 ```
 Latest local run: **8/8 test groups passed** (`node --test tests/*.test.js`), covering health, all 9 seeded IDs, CRUD, pagination, search/filters, applications, duplicate prevention (`409`), closed internship (`403`), and security/validation (`400`).
 
-## 21. Deployment URL & 22. Known Limitations
+## 21. Deployment URL & 22. Database Persistence on Vercel
 - **Deployment URL**: `https://internship-back.vercel.app/`
-- **Important Persistence Limitation**: On Vercel serverless (`api/index.js`), SQLite in `/tmp/internships.db` is ephemeral across cold starts. For permanent production persistence on Vercel, connect a hosted PostgreSQL database (e.g., Neon or Supabase) and set `DATABASE_URL` in Vercel Environment Variables.
+- Vercel deployments require `DATABASE_URL`; writes are stored in that hosted PostgreSQL database, not in the local SQLite file.
+- In Vercel Project Settings → Environment Variables, set `DATABASE_URL` to the PostgreSQL connection string for `vinithDB`, then redeploy. The API initializes the PostgreSQL schema from `db/schema.pg.sql`.
+- After redeploying, verify `https://internship-back.vercel.app/api/health` returns `database: connected` and `driver: postgres`. Startup/database failures return HTTP 503; check Vercel Runtime Logs for the failure code.
+- `DATABASE_URL` takes precedence over any legacy Turso setting.
+- Keep database credentials only in server-side environment variables; never place them in frontend code.
 
 ## Two-Minute Walkthrough Script
 1. **Open the Internship Board** (`http://localhost:3000` or deployed URL) and show the 9 seeded internships.

@@ -117,6 +117,8 @@ test('8-11. Create, update, delete, and verify deleted internship', async () => 
   });
   assert.equal(created.status, 201);
   assert.equal(created.body.data.id, 'INT-201');
+  assert.equal(created.body.data.title, 'Cloud Intern');
+  assert.deepEqual(created.body.data.skills, ['AWS', 'Docker']);
 
   const updated = await request('PATCH', '/api/internships/INT-201', {
     body: { openings: 4, mode: 'Hybrid' },
@@ -124,6 +126,12 @@ test('8-11. Create, update, delete, and verify deleted internship', async () => 
   assert.equal(updated.status, 200);
   assert.equal(updated.body.data.openings, 4);
   assert.equal(updated.body.data.mode, 'Hybrid');
+
+  const replaced = await request('PUT', '/api/internships/INT-201', {
+    body: { title: 'Cloud Platform Intern', domain: 'Cloud Computing', mode: 'Remote' },
+  });
+  assert.equal(replaced.status, 200);
+  assert.equal(replaced.body.data.title, 'Cloud Platform Intern');
 
   const deleted = await request('DELETE', '/api/internships/INT-201');
   assert.equal(deleted.status, 200);
