@@ -1,126 +1,621 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>EdVyro Internship Board</title>
-  <link rel="stylesheet" href="/styles.css" />
-</head>
-<body>
-  <a class="skip-link" href="#main-content">Skip to internship listings</a>
+  <meta name="description"
+    content="InternHub – Internship Finder. Explore curated demo internship opportunities in Frontend, Backend, Full Stack, Python, Java, UI/UX Design, Data Science, and AI." />
+  <meta name="keywords"
+    content="InternHub, Internship Finder, internships, remote internships, tech internships, student careers" />
+  <title>InternHub – Internship Finder | Launch Your Career</title>
 
-  <header class="site-header">
-    <div class="container header-inner">
-      <div>
-        <p class="eyebrow">EdVyro Full Stack Track</p>
-        <h1>Internship Board</h1>
-        <p class="subtitle">Explore open internships, filter by domain or work mode, and submit your application.</p>
-      </div>
-      <div class="header-meta" aria-live="polite" id="results-summary">
-        Loading internships…
-      </div>
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+    rel="stylesheet" />
+
+  <!-- Main Stylesheet -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+  <!-- =========================================================
+       NAVIGATION BAR
+       ========================================================= -->
+  <header class="navbar" id="navbar">
+    <div class="container nav-container">
+      <a href="#home" class="logo" aria-label="InternHub Home">
+        <span class="logo-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+            <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+          </svg>
+        </span>
+        <span class="logo-text">Intern<span>Hub</span></span>
+      </a>
+
+      <!-- Desktop Navigation Links -->
+      <nav class="nav-links" id="navLinks" aria-label="Primary Navigation">
+        <a href="#home" class="nav-link active">Home</a>
+        <a href="#categories" class="nav-link">Categories</a>
+        <a href="#internships" class="nav-link">Internships</a>
+        <a href="#why-us" class="nav-link">Why Us</a>
+        <a href="#career-tips" class="nav-link">Career Tips</a>
+        <a href="#about" class="nav-link">About</a>
+        <a href="#contact" class="nav-link">Contact</a>
+        <a href="#internships" class="btn btn-primary btn-sm nav-cta">Browse Roles</a>
+      </nav>
+
+      <!-- Mobile Hamburger Button -->
+      <button class="hamburger" id="hamburgerBtn" aria-label="Toggle navigation menu" aria-expanded="false"
+        aria-controls="navLinks">
+        <span class="bar"></span>
+        <span class="bar"></span>
+        <span class="bar"></span>
+      </button>
     </div>
   </header>
 
-  <main id="main-content" class="container">
-    <section class="controls" aria-label="Search and filter internships">
-      <div class="control-group search-group">
-        <label for="search-input">Search</label>
-        <input
-          id="search-input"
-          type="search"
-          placeholder="Search by title, domain, skill, or location…"
-          autocomplete="off"
-        />
-      </div>
+  <main>
+    <!-- =========================================================
+         HERO SECTION
+         ========================================================= -->
+    <section class="hero" id="home">
+      <div class="container hero-content">
+        <div class="hero-badge">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          Demo Internship Discovery Platform
+        </div>
 
-      <div class="control-group">
-        <label for="domain-filter">Domain</label>
-        <select id="domain-filter">
-          <option value="">All Domains</option>
-          <option value="Web Development">Web Development</option>
-          <option value="Full Stack Development">Full Stack Development</option>
-          <option value="Data Analytics">Data Analytics</option>
-          <option value="UI/UX">UI/UX</option>
-          <option value="C++ Programming">C++ Programming</option>
-          <option value="Cyber Security">Cyber Security</option>
-        </select>
-      </div>
+        <h1 class="hero-title">Find Your Perfect Internship</h1>
+        <p class="hero-subtitle">Explore opportunities, build your skills and launch your career.</p>
 
-      <div class="control-group">
-        <label for="mode-filter">Work Mode</label>
-        <select id="mode-filter">
-          <option value="">All Modes</option>
-          <option value="Remote">Remote</option>
-          <option value="Hybrid">Hybrid</option>
-          <option value="On-site">On-site</option>
-        </select>
-      </div>
+        <!-- Hero Search Bar -->
+        <form class="hero-search-form" id="heroSearchForm" role="search">
+          <div class="search-input-group">
+            <span class="search-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+            </span>
+            <input type="text" id="heroSearchInput"
+              placeholder="Search by role or skill (e.g., React, Python, UI/UX)..."
+              aria-label="Search internships by role or skill" />
+          </div>
+          <button type="submit" class="btn btn-primary btn-lg">Search</button>
+        </form>
 
-      <div class="control-actions">
-        <button type="button" id="clear-filters-btn" class="btn btn-secondary">Clear</button>
+        <div class="hero-actions">
+          <a href="#internships" class="btn btn-outline-light btn-lg">
+            Browse Opportunities
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          </a>
+        </div>
+
+        <!-- Demo Statistics Section -->
+        <div class="stats-grid" aria-label="Demo Platform Statistics">
+          <div class="stat-card">
+            <span class="stat-number">500+</span>
+            <span class="stat-label">Demo Internships</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-number">120+</span>
+            <span class="stat-label">Demo Partner Companies</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-number">8</span>
+            <span class="stat-label">Tech &amp; Design Tracks</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-number">100%</span>
+            <span class="stat-label">Free Student Access (Demo)</span>
+          </div>
+        </div>
       </div>
     </section>
 
-    <section aria-live="polite" id="state-banner" class="state-banner" hidden></section>
+    <!-- =========================================================
+         FEATURED INTERNSHIPS SECTION
+         ========================================================= -->
+    <section class="section section-light" id="featured">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-tag">Highlighted Roles (Demo)</span>
+            <h2 class="section-title">Featured Internships</h2>
+            <p class="section-desc">Handpicked sample opportunities to help you kick-start your career journey.</p>
+          </div>
+          <a href="#internships" class="link-arrow">View all 12+ listings &rarr;</a>
+        </div>
 
-    <section id="internship-grid" class="internship-grid" aria-label="Internship listings"></section>
+        <!-- Populated dynamically via script.js -->
+        <div class="featured-grid" id="featuredGrid"></div>
+      </div>
+    </section>
 
-    <nav class="pagination" aria-label="Pagination" id="pagination-nav" hidden>
-      <button type="button" id="prev-page-btn" class="btn btn-secondary">Previous</button>
-      <span id="page-indicator" class="page-indicator">Page 1 of 1</span>
-      <button type="button" id="next-page-btn" class="btn btn-secondary">Next</button>
-    </nav>
+    <!-- =========================================================
+         INTERNSHIP CATEGORIES SECTION
+         ========================================================= -->
+    <section class="section" id="categories">
+      <div class="container">
+        <div class="section-header centered">
+          <span class="section-tag">Explore by Track</span>
+          <h2 class="section-title">Internship Categories</h2>
+          <p class="section-desc">Select a category below to filter available demo internships instantly.</p>
+        </div>
+
+        <div class="categories-grid" id="categoriesGrid">
+          <button type="button" class="category-card" data-category="Frontend Development">
+            <div class="cat-icon">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="16 18 22 12 16 6"></polyline>
+                <polyline points="8 6 2 12 8 18"></polyline>
+              </svg>
+            </div>
+            <h3>Frontend Development</h3>
+            <p>HTML, CSS, JS, React &amp; UI</p>
+          </button>
+
+          <button type="button" class="category-card" data-category="Backend Development">
+            <div class="cat-icon">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="2" width="20" height="8" rx="2" ry="2"></rect>
+                <rect x="2" y="14" width="20" height="8" rx="2" ry="2"></rect>
+                <line x1="6" y1="6" x2="6.01" y2="6"></line>
+                <line x1="6" y1="18" x2="6.01" y2="18"></line>
+              </svg>
+            </div>
+            <h3>Backend Development</h3>
+            <p>APIs, Node.js, Databases</p>
+          </button>
+
+          <button type="button" class="category-card" data-category="Full Stack Development">
+            <div class="cat-icon">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+                <polyline points="2 17 12 22 22 17"></polyline>
+                <polyline points="2 12 12 17 22 12"></polyline>
+              </svg>
+            </div>
+            <h3>Full Stack Development</h3>
+            <p>End-to-End Web Apps</p>
+          </button>
+
+          <button type="button" class="category-card" data-category="Python Development">
+            <div class="cat-icon">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2a4 4 0 0 0-4 4v2h8V6a4 4 0 0 0-4-4z"></path>
+                <rect x="4" y="8" width="16" height="12" rx="3"></rect>
+              </svg>
+            </div>
+            <h3>Python Development</h3>
+            <p>Django, Flask, Automation</p>
+          </button>
+
+          <button type="button" class="category-card" data-category="Java Development">
+            <div class="cat-icon">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18 8h1a4 4 0 0 1 0 8h-1"></path>
+                <path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"></path>
+                <line x1="6" y1="1" x2="6" y2="4"></line>
+                <line x1="10" y1="1" x2="10" y2="4"></line>
+                <line x1="14" y1="1" x2="14" y2="4"></line>
+              </svg>
+            </div>
+            <h3>Java Development</h3>
+            <p>Spring Boot, OOP, REST</p>
+          </button>
+
+          <button type="button" class="category-card" data-category="UI/UX Design">
+            <div class="cat-icon">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 19l7-7 3 3-7 7-3-3z"></path>
+                <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"></path>
+                <path d="M2 2l7.586 7.586"></path>
+              </svg>
+            </div>
+            <h3>UI/UX Design</h3>
+            <p>Figma, Wireframes, Prototypes</p>
+          </button>
+
+          <button type="button" class="category-card" data-category="Data Science">
+            <div class="cat-icon">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="20" x2="18" y2="10"></line>
+                <line x1="12" y1="20" x2="12" y2="4"></line>
+                <line x1="6" y1="20" x2="6" y2="14"></line>
+              </svg>
+            </div>
+            <h3>Data Science</h3>
+            <p>SQL, Pandas, Visualization</p>
+          </button>
+
+          <button type="button" class="category-card" data-category="Artificial Intelligence">
+            <div class="cat-icon">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="3"></circle>
+                <path
+                  d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z">
+                </path>
+              </svg>
+            </div>
+            <h3>Artificial Intelligence</h3>
+            <p>ML, NLP, Deep Learning</p>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         INTERNSHIP LISTINGS SECTION (WITH FILTERS & SORT)
+         ========================================================= -->
+    <section class="section section-light" id="internships">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-tag">All Demo Opportunities</span>
+            <h2 class="section-title">Explore Internships</h2>
+            <p class="section-desc">All listings below are sample demo opportunities for demonstration purposes.</p>
+          </div>
+          <div class="results-count" id="resultsCount">Showing 12 demo internships</div>
+        </div>
+
+        <!-- Filter & Search Controls -->
+        <div class="filter-bar">
+          <div class="filter-group filter-search">
+            <label for="filterSearchInput">Search Title or Skills</label>
+            <input type="text" id="filterSearchInput" placeholder="e.g. Frontend, Python, Figma..." />
+          </div>
+
+          <div class="filter-group">
+            <label for="categoryFilter">Category</label>
+            <select id="categoryFilter">
+              <option value="all">All Categories</option>
+              <option value="Frontend Development">Frontend Development</option>
+              <option value="Backend Development">Backend Development</option>
+              <option value="Full Stack Development">Full Stack Development</option>
+              <option value="Python Development">Python Development</option>
+              <option value="Java Development">Java Development</option>
+              <option value="UI/UX Design">UI/UX Design</option>
+              <option value="Data Science">Data Science</option>
+              <option value="Artificial Intelligence">Artificial Intelligence</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <label for="locationFilter">Work Mode</label>
+            <select id="locationFilter">
+              <option value="all">All Modes</option>
+              <option value="Remote">Remote</option>
+              <option value="Onsite">Onsite</option>
+              <option value="Hybrid">Hybrid</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <label for="stipendFilter">Compensation</label>
+            <select id="stipendFilter">
+              <option value="all">All (Paid &amp; Unpaid)</option>
+              <option value="Paid">Paid</option>
+              <option value="Unpaid">Unpaid</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <label for="sortDuration">Sort by Duration</label>
+            <select id="sortDuration">
+              <option value="default">Default Order</option>
+              <option value="asc">Shortest First</option>
+              <option value="desc">Longest First</option>
+            </select>
+          </div>
+
+          <button type="button" class="btn btn-secondary" id="resetFiltersBtn">Reset</button>
+        </div>
+
+        <!-- Internship Cards Grid -->
+        <div class="internships-grid" id="internshipsGrid"></div>
+
+        <!-- No Results Message -->
+        <div class="no-results hidden" id="noResultsMessage">
+          <div class="no-results-icon" aria-hidden="true">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+              stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              <line x1="8" y1="11" x2="14" y2="11"></line>
+            </svg>
+          </div>
+          <h3>No matching demo internships found</h3>
+          <p>Try adjusting your search keywords or clearing your active filters.</p>
+          <button type="button" class="btn btn-primary" id="noResultsResetBtn">Clear All Filters</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         WHY CHOOSE INTERNHUB SECTION
+         ========================================================= -->
+    <section class="section" id="why-us">
+      <div class="container">
+        <div class="section-header centered">
+          <span class="section-tag">Our Advantage</span>
+          <h2 class="section-title">Why Choose InternHub?</h2>
+          <p class="section-desc">Designed to make internship discovery fast, transparent, and student-friendly.</p>
+        </div>
+
+        <div class="features-grid">
+          <div class="feature-card">
+            <div class="feature-icon">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+              </svg>
+            </div>
+            <h3>Smart Instant Filtering</h3>
+            <p>Filter roles by skill, work mode, compensation, and duration in real time without page reloads.</p>
+          </div>
+
+          <div class="feature-card">
+            <div class="feature-icon">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                <polyline points="22 4 12 14.01 9 11.01"></polyline>
+              </svg>
+            </div>
+            <h3>Clear Role Details</h3>
+            <p>Every listing highlights required skills, duration, remote/onsite status, and stipend upfront.</p>
+          </div>
+
+          <div class="feature-card">
+            <div class="feature-icon">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
+                <line x1="12" y1="18" x2="12.01" y2="18"></line>
+              </svg>
+            </div>
+            <h3>Mobile-First Experience</h3>
+            <p>Browse and apply seamlessly from Android phones, tablets, laptops, or desktop monitors.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         LATEST OPPORTUNITIES SECTION
+         ========================================================= -->
+    <section class="section section-light" id="latest">
+      <div class="container">
+        <div class="section-header centered">
+          <span class="section-tag">Freshly Added (Demo)</span>
+          <h2 class="section-title">Latest Opportunities</h2>
+          <p class="section-desc">Quick highlights of recently posted demo internship tracks.</p>
+        </div>
+
+        <div class="latest-grid">
+          <div class="latest-card">
+            <span class="badge badge-blue">New Demo</span>
+            <h3>Frontend React &amp; UI Intern</h3>
+            <p>Work on responsive component libraries and modern web interfaces.</p>
+            <a href="#internships" class="link-arrow">Explore in listings &rarr;</a>
+          </div>
+          <div class="latest-card">
+            <span class="badge badge-blue">New Demo</span>
+            <h3>AI &amp; Prompt Engineering Intern</h3>
+            <p>Build and evaluate LLM-powered workflows and Python automation scripts.</p>
+            <a href="#internships" class="link-arrow">Explore in listings &rarr;</a>
+          </div>
+          <div class="latest-card">
+            <span class="badge badge-blue">New Demo</span>
+            <h3>Cloud &amp; Backend API Intern</h3>
+            <p>Design RESTful endpoints, database schemas, and automated unit tests.</p>
+            <a href="#internships" class="link-arrow">Explore in listings &rarr;</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         CAREER TIPS SECTION
+         ========================================================= -->
+    <section class="section" id="career-tips">
+      <div class="container">
+        <div class="section-header centered">
+          <span class="section-tag">Student Resources</span>
+          <h2 class="section-title">Career Tips</h2>
+          <p class="section-desc">Practical advice to help you stand out in technical and design interviews.</p>
+        </div>
+
+        <div class="tips-grid">
+          <article class="tip-card">
+            <span class="tip-number">01</span>
+            <h3>Build 2–3 Real Projects</h3>
+            <p>Deploy live projects on GitHub and Vercel. Recruiters value working demos and clean codebases over long
+              lists of buzzwords.</p>
+          </article>
+          <article class="tip-card">
+            <span class="tip-number">02</span>
+            <h3>Tailor Your Resume</h3>
+            <p>Highlight the exact skills mentioned in the internship description—such as JavaScript, Python, SQL, or
+              Figma—near the top.</p>
+          </article>
+          <article class="tip-card">
+            <span class="tip-number">03</span>
+            <h3>Practice Problem Solving</h3>
+            <p>Be ready to explain your project architecture, trade-offs, and debugging process clearly during technical
+              interviews.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         ABOUT US SECTION
+         ========================================================= -->
+    <section class="section section-navy" id="about">
+      <div class="container about-container">
+        <div class="about-content">
+          <span class="section-tag tag-light">About InternHub</span>
+          <h2 class="section-title text-white">Bridging Students &amp; Meaningful Tech Internships</h2>
+          <p class="about-text">
+            InternHub is a modern internship discovery platform built to help students and early-career developers
+            explore opportunities across software engineering, design, data science, and artificial intelligence.
+          </p>
+          <p class="about-text">
+            <strong>Note:</strong> This platform is a demonstration project created for the EdVyro Full Stack
+            Development Internship (Task 2 – Responsive Internship Board). All company names, statistics, and internship
+            listings are sample demo data.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         CONTACT US SECTION
+         ========================================================= -->
+    <section class="section section-light" id="contact">
+      <div class="container contact-container">
+        <div class="contact-info">
+          <span class="section-tag">Get in Touch</span>
+          <h2 class="section-title">Contact Us</h2>
+          <p class="section-desc">Have questions about InternHub or want to share feedback? Send us a demo message
+            below.</p>
+          <div class="contact-details">
+            <p><strong>Email:</strong> demo-support@internhub.example</p>
+            <p><strong>Location:</strong> Remote-First Demo Platform</p>
+          </div>
+        </div>
+
+        <form class="contact-form" id="contactForm">
+          <div class="form-group">
+            <label for="contactName">Your Name</label>
+            <input type="text" id="contactName" required placeholder="Enter your name" />
+          </div>
+          <div class="form-group">
+            <label for="contactEmail">Email Address</label>
+            <input type="email" id="contactEmail" required placeholder="you@example.com" />
+          </div>
+          <div class="form-group">
+            <label for="contactMessage">Message</label>
+            <textarea id="contactMessage" rows="4" required placeholder="How can we help you?"></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary btn-lg">Send Demo Message</button>
+          <p class="form-status" id="contactStatus" aria-live="polite"></p>
+        </form>
+      </div>
+    </section>
   </main>
 
-  <div
-    id="detail-modal"
-    class="modal-backdrop"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="modal-title"
-    hidden
-  >
-    <div class="modal-panel" tabindex="-1">
-      <div class="modal-header">
-        <div>
-          <span id="modal-id" class="badge-id"></span>
-          <h2 id="modal-title">Internship Details</h2>
-        </div>
-        <button type="button" id="close-modal-btn" class="btn-icon" aria-label="Close details dialog">
-          &times;
-        </button>
+  <!-- =========================================================
+       FOOTER
+       ========================================================= -->
+  <footer class="footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <a href="#home" class="logo footer-logo">
+          <span class="logo-text">Intern<span>Hub</span></span>
+        </a>
+        <p>A modern, responsive internship discovery board. All listings and statistics are clearly labelled demo data.
+        </p>
       </div>
 
-      <div id="modal-body" class="modal-body"></div>
+      <div class="footer-links">
+        <h4>Quick Links</h4>
+        <ul>
+          <li><a href="#home">Home</a></li>
+          <li><a href="#categories">Categories</a></li>
+          <li><a href="#internships">Internships</a></li>
+          <li><a href="#career-tips">Career Tips</a></li>
+        </ul>
+      </div>
 
-      <section id="apply-section" class="apply-section" aria-labelledby="apply-heading">
-        <h3 id="apply-heading">Apply for this Internship</h3>
-        <div id="apply-closed-notice" class="notice notice-closed" hidden>
-          Applications are currently closed for this internship.
+      <div class="footer-links">
+        <h4>Platform</h4>
+        <ul>
+          <li><a href="#why-us">Why Choose Us</a></li>
+          <li><a href="#latest">Latest Opportunities</a></li>
+          <li><a href="#about">About Us</a></li>
+          <li><a href="#contact">Contact Us</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <div class="container">
+        <p>&copy; 2026 InternHub – Internship Finder.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =========================================================
+       INTERNSHIP DETAILS MODAL
+       ========================================================= -->
+  <div class="modal-overlay hidden" id="detailsModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <button type="button" class="modal-close" id="closeModalBtn" aria-label="Close modal">&times;</button>
+      <div class="modal-header">
+        <div class="company-logo-lg" id="modalLogo"></div>
+        <div>
+          <span class="demo-pill">Demo Opportunity</span>
+          <h2 id="modalTitle">Internship Title</h2>
+          <p class="modal-company" id="modalCompany">Company Name</p>
         </div>
+      </div>
 
-        <form id="apply-form" novalidate>
-          <div class="form-field">
-            <label for="applicant-name">Full Name <span aria-hidden="true">*</span></label>
-            <input id="applicant-name" name="applicant_name" type="text" required autocomplete="name" />
+      <div class="modal-meta" id="modalMeta"></div>
+
+      <div class="modal-body">
+        <h4>Role Overview (Demo)</h4>
+        <p id="modalDescription"></p>
+
+        <h4>Required Skills</h4>
+        <div class="skills-list" id="modalSkills"></div>
+
+        <form id="modalApplyForm" style="margin-top: 1.25rem; display: grid; gap: 0.75rem;" novalidate>
+          <div>
+            <label for="applyNameInput" style="display:block;font-weight:600;font-size:0.9rem;margin-bottom:0.25rem;">Full Name *</label>
+            <input id="applyNameInput" type="text" required placeholder="Enter your full name" style="width:100%;padding:0.6rem 0.75rem;border:1px solid #cbd5e1;border-radius:8px;" />
           </div>
-
-          <div class="form-field">
-            <label for="applicant-email">Email Address <span aria-hidden="true">*</span></label>
-            <input id="applicant-email" name="applicant_email" type="email" required autocomplete="email" />
+          <div>
+            <label for="applyEmailInput" style="display:block;font-weight:600;font-size:0.9rem;margin-bottom:0.25rem;">Email Address *</label>
+            <input id="applyEmailInput" type="email" required placeholder="Enter your email address" style="width:100%;padding:0.6rem 0.75rem;border:1px solid #cbd5e1;border-radius:8px;" />
           </div>
-
-          <div id="form-feedback" class="form-feedback" role="status" aria-live="polite" hidden></div>
-
-          <div class="form-actions">
-            <button type="submit" id="submit-app-btn" class="btn btn-primary">Submit Application</button>
-          </div>
+          <p id="modalApplyFeedback" role="status" aria-live="polite" style="margin:0;font-size:0.9rem;font-weight:600;"></p>
         </form>
-      </section>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="modalCancelBtn">Close</button>
+        <button type="submit" form="modalApplyForm" class="btn btn-primary" id="modalApplyBtn">Submit Application</button>
+      </div>
     </div>
   </div>
 
-  <script src="/app.js"></script>
+  <!-- Toast Notification for Demo Apply Action -->
+  <div class="toast hidden" id="demoToast" role="status" aria-live="polite"></div>
+
+  <!-- Main JavaScript -->
+  <script src="script.js"></script>
 </body>
+
 </html>
