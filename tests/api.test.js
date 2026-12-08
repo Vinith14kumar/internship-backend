@@ -65,12 +65,37 @@ test.after(async () => {
 });
 
 test('1-2. Health endpoint and database connectivity', async () => {
+  const root = await request('GET', '/');
+  assert.equal(root.status, 200);
+  assert.equal(root.body.status, 'success');
+  assert.equal(root.body.data.endpoints.health, 'GET /api/health');
+
   const res = await request('GET', '/api/health');
   assert.equal(res.status, 200);
   assert.equal(res.body.status, 'success');
   assert.equal(res.body.data.status, 'ok');
   assert.equal(res.body.data.database, 'connected');
   assert.equal(res.body.pagination, null);
+});
+
+test('CORS allows configured frontend origins only', async () => {
+  const previousOrigin = process.env.CORS_ORIGIN;
+  process.env.CORS_ORIGIN = 'http://127.0.0.1:5173,http://localhost:5173';
+
+  try {
+    const allowed = await fetch(`${baseUrl}/api/health`, {
+      headers: { Origin: 'http://127.0.0.1:5173' },
+    });
+    assert.equal(allowed.headers.get('access-control-allow-origin'), 'http://127.0.0.1:5173');
+
+    const blocked = await fetch(`${baseUrl}/api/health`, {
+      headers: { Origin: 'http://untrusted.example' },
+    });
+    assert.equal(blocked.headers.get('access-control-allow-origin'), null);
+  } finally {
+    if (previousOrigin === undefined) delete process.env.CORS_ORIGIN;
+    else process.env.CORS_ORIGIN = previousOrigin;
+  }
 });
 
 test('3-4. List internships and confirm all 9 supplied IDs exist', async () => {

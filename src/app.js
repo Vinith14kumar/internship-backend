@@ -1,5 +1,4 @@
 const crypto = require('node:crypto');
-const path = require('node:path');
 const express = require('express');
 const {
   MODES,
@@ -66,8 +65,17 @@ function createApp(db) {
       console.info(`[${requestId}] incoming ${req.method} ${req.path}`);
     }
 
-    const allowedOrigin = process.env.CORS_ORIGIN || '*';
-    res.setHeader('Access-Control-Allow-Origin', allowedOrigin);
+    const allowedOrigins = (process.env.CORS_ORIGIN || '*')
+      .split(',')
+      .map((origin) => origin.trim())
+      .filter(Boolean);
+    const requestOrigin = req.headers.origin;
+    if (allowedOrigins.includes('*')) {
+      res.setHeader('Access-Control-Allow-Origin', '*');
+    } else if (requestOrigin && allowedOrigins.includes(requestOrigin)) {
+      res.setHeader('Access-Control-Allow-Origin', requestOrigin);
+      res.setHeader('Vary', 'Origin');
+    }
     res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS');
     res.setHeader('Access-Control-Allow-Headers', 'Content-Type, x-admin-key');
 
@@ -107,9 +115,7 @@ function createApp(db) {
     next();
   });
 
-  app.use(express.static(path.join(__dirname, '..', 'frontend')));
-
-  app.get('/api', (_req, res) => {
+  function apiInfoHandler(_req, res) {
     return sendSuccess(res, 200, {
       name: 'EdVyro Internship Board API',
       version: '1.0.0',
@@ -126,7 +132,10 @@ function createApp(db) {
         listApplications: 'GET /api/internships/:id/applications',
       },
     });
-  });
+  }
+
+  app.get('/', apiInfoHandler);
+  app.get('/api', apiInfoHandler);
 
   async function healthHandler(_req, res) {
     try {
